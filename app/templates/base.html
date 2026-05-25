@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DE RESERVAS</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+
+    <nav>
+        <a href="/web" class="nav-logo">RESERVAS</a>
+        <div class="nav-links">
+            {% if current_user is defined and current_user %}
+            {% if current_user.role == 'solicitante' %}
+            <!-- Menu Solicitante: RESERVAS - INCIDENCIAS - PERFIL -->
+             <a href="/web/dashboard">Inicio</a>
+            <a href="/web/reservations">Mis Reservas</a>
+            <a href="/web/incidents">Incidencias</a>
+            <a href="/web/profile">Mi Perfil</a>
+            {% else %}
+            <!-- Menu Admin: INICIO - USUARIOS - ESPACIOS - MATERIALES - RESERVAS - INCIDENCIAS - PERFIL -->
+            <a href="/web/dashboard">Inicio</a>
+            {% if current_user.role == 'administrador' %}
+            <a href="/web/admin/users">Usuarios</a>
+            {% endif %}
+            <a href="/web/spaces">Espacios</a>
+            <a href="/web/materials">Materiales</a>
+            <a href="/web/revision_reservas">Reservas</a>
+            <a href="/web/incidents">Incidencias</a>
+            <a href="/web/profile">Mi Perfil</a>
+            {% if current_user.role == 'administrador' %}
+            <a href="/web/admin/deleted" class="nav-link-deleted">Borrados</a>
+            {% endif %}
+            {% endif %}
+            <a href="/web/logout" class="btn btn-secondary nav-btn-padding">Cerrar Sesión</a>
+            {% else %}
+            <a href="/web/login">Iniciar Sesión</a>
+            <a href="/web/register" class="btn btn-primary nav-btn-padding">Registrarse</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+</body>
+
+</html>

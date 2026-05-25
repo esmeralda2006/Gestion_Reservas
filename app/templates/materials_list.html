@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="list-header">
+        <h1>Materiales y Recursos</h1>
+        {% if current_user.role in ['administrador'] %}
+        <a href="/web/materials/new" class="btn btn-primary">Nuevo Material</a>
+        {% endif %}
+    </div>
+    <p>Total de materiales: {{ materials | length }}</p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>NOMBRE</th>
+                <th>CATEGORÍA</th>
+                <th>IDENTIFICADOR</th>
+                <th>ESTADO</th>
+                <th>DISPONIBLE P/RESERVAR</th>
+                {% if current_user.role == 'administrador' %}
+                <th>ACCIONES</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for material in materials %}
+            {% if not material.deleted_at %}
+            <tr>
+                <td>{{ material.id }}</td>
+                <td class="font-semibold">{{ material.name }}</td>
+                <td><span class="badge badge-neutral">{{
+                        material.category }}</span></td>
+                <td><code>{{ material.identifier }}</code></td>
+                <td>
+                    <span>
+                        {{ material.state }}
+                    </span>
+                </td>
+                <td>
+                    {% if material.is_active %}
+                    <span class="status-badge status-aprobada">✅ Sí</span>
+                    {% else %}
+                    <span class="status-badge status-rechazada">❌ No (Inactivo)</span>
+                    {% endif %}
+                </td>
+                
+                <td>
+                    <div class="d-flex gap-sm ">
+                        
+                        <form method="post" action="/materials/{{ material.id }}/toggle-active" class="m-0" onsubmit='return confirm("¿Seguro que deseas deseas desactivar este espacio?");'>
+                            <button type="submit" class="btn btn-secondary btn-sm">
+                                {{ 'Desactivar' if material.is_active else 'Activar' }}
+                            </button>
+                        </form>
+                        <a href="/web/materials/edit/{{ material.id }}" class="btn btn-primary btn-sm">Editar</a>
+                        <form method="post" action="/materials/{{ material.id }}/delete" class="m-0"
+                            onsubmit="return confirm('¿Seguro que deseas eliminar lógicamente este material?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                        </form>
+                    </div>
+                </td>
+                
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

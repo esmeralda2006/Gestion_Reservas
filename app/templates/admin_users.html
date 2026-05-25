@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h1>Administración de Usuarios</h1>
+    <p>Total de usuarios: {{ users | length }}</p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            {% if not user.deleted_at %}
+            <tr>
+                <td>#{{ user.id }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    {% if user.id == current_user.id %}
+                    <span class="badge badge-self">{{ user.role }} (Tú)</span>
+                    {% else %}
+                    <form method="post" action="/admin/users/{{ user.id }}/role" class="m-0 d-flex gap-xs align-items-center">
+                        <select name="role" class="select-sm">
+                            <option value="solicitante" {% if user.role == 'solicitante' %}selected{% endif %}>Solicitante</option>
+                            <option value="administrador" {% if user.role == 'administrador' %}selected{% endif %}>Administrador</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+                    </form>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user.is_active %}
+                    <span class="badge badge-active">✅ Activo</span>
+                    {% else %}
+                    <span class="badge badge-inactive">❌ Inactivo</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-sm align-items-center">
+                        {% if user.id == current_user.id %}
+                        <span class="admin-self">Tú (Admin)</span>
+                        {% else %}
+                        <form method="post" action="/admin/users/{{ user.id }}/toggle-active" class="m-0">
+                            {% if user.is_active %}
+                            <button type="submit" class="btn btn-secondary btn-sm btn-deactivate">
+                                Desactivar
+                            </button>
+                            {% else %}
+                            <button type="submit" class="btn btn-secondary btn-sm btn-activate">
+                                Activar
+                            </button>
+                            {% endif %}
+                        </form>
+                        <form method="post" action="/admin/users/{{ user.id }}/delete" class="m-0" onsubmit="return confirm('¿Seguro que deseas eliminar lógicamente este usuario?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

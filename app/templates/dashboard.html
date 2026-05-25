@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card card-padding-lg mb-lg">
+    <div class="profile-header">
+        <div class="profile-avatar-container">
+            {% if current_user.avatar_path %}
+            <img src="/static/{{ current_user.avatar_path }}" alt="Avatar" class="profile-avatar"
+                onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed={{ current_user.email }}'">
+            {% else %}
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ current_user.email }}" alt="Avatar"
+                class="profile-avatar">
+            {% endif %}
+        </div>
+        <div>
+            <h1 class="dashboard-title">¡Hola, {{ current_user.name }}!</h1>
+            <p class="profile-email">
+                Rol: <span class="badge badge-active profile-role">{{ current_user.role }}</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="grid">
+
+
+
+</div>
+{% if current_user.role =='administrador' %}
+
+<div class="item-card item-card-padding-lg">
+    <div>
+        <div class="dashboard-icon">🏢</div>
+        <h3>Espacios de Trabajo</h3>
+        <p class="recent-booking-item-date">
+            Explora las salas de juntas, laboratorios y aulas disponibles. Consulta ubicaciones y capacidades.
+        </p>
+    </div>
+    <a href="/web/spaces" class="btn btn-secondary btn-dashboard-action">Ver Espacios</a>
+</div>
+{% endif %}
+
+<div class="item-card item-card-padding-lg">
+    <div>
+        <div class="dashboard-icon">📅</div>
+        <h3>Reservas</h3>
+        <p class="recent-booking-item-date">
+            Registra y consulta detalles de tus reservas.
+        </p>
+    </div>
+    <a href="/web/reservations" class="btn btn-secondary btn-dashboard-action">Ver Reservas</a>
+</div>
+
+<div class="item-card item-card-padding-lg">
+    <div>
+        <div class="dashboard-icon">⚠️</div>
+        <h3>Incidencias</h3>
+        <p class="recent-booking-item-date">
+            Reporta problemas técnicos, de limpieza o de infraestructura y haz seguimiento de su resolución.
+        </p>
+    </div>
+    <a href="/web/incidents" class="btn btn-secondary btn-dashboard-action">Ver Incidencias</a>
+</div>
+
+{% if current_user.role == 'administrador' %}
+<div class="item-card item-card-padding-lg border-purple">
+    <div>
+        <div class="dashboard-icon">👥</div>
+        <h3>Gestión de Usuarios</h3>
+        <p class="recent-booking-item-date">
+            Activa, desactiva o audita las cuentas de usuario de la plataforma en tiempo real.
+        </p>
+    </div>
+    <a href="/web/admin/users" class="btn btn-secondary btn-dashboard-action">Administrar</a>
+</div>
+{% endif %}
+
+{% if current_user.role =='administrador' %}
+<div class="item-card item-card-padding-lg border-purple">
+    <div>
+        <div class="dashboard-icon">🔍</div>
+        <h3>Revisión de Reservas</h3>
+        <p class="recent-booking-item-date">
+            Revisa, aprueba o rechaza las solicitudes de reserva pendientes de tu revisión.
+        </p>
+    </div>
+    <a href="/web/revision_reservas" class="btn btn-secondary btn-dashboard-action">Revisar Solicitudes</a>
+</div>
+{% endif %}
+{%if current_user.role=='administrador'%}
+<div class="item-card item-card-padding-lg border-purple">
+    <div>
+        <div class="dashboard-icon">📦</div>
+        <h3>Materiales</h3>
+        <p class="recent-booking-item-date">
+                Consulta el inventario de materiales disponibles para reserva y su estado actual.
+        </p>
+    </div>
+    <a href="/web/materials" class="btn btn-secondary btn-dashboard-action">Ver Materiales</a>
+{%endif%}
+{% if current_user.role =='administrador' %}
+<div class="item-card item-card-padding-lg border-purple">
+    <div>
+        <div class="dashboard-icon">🗑️</div>
+        <h3>Elementos Borrados</h3>
+        <p class="recent-booking-item-date">
+            Consulta el historial de usuarios, espacios, materiales y reservas eliminados.
+        </p>
+    </div>
+    <a href="/web/admin/deleted" class="btn btn-secondary btn-dashboard-action">Ver Historial</a>
+{%endif%}
+    
+
+
+{% endblock %}

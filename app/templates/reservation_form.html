@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h2>{% if reservation %}Editar Reserva #{{ reservation.id }}{% else %}Nueva Reserva{% endif %}</h2>
+
+    {% if error %}
+    <div class="alert-danger">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post"
+        action="{% if reservation %}/reservations/edit/{{ reservation.id }}{% else %}/registro_reserva{% endif %}"
+        enctype="application/x-www-form-urlencoded" class="mt-md">
+        <div class="form-group-mb">
+            <label for="inicio_reserva">Fecha y Hora de Inicio:</label>
+            <input type="datetime-local" id="inicio_reserva" name="inicio_reserva"
+                value="{% if reservation and reservation.start_at %}{{ reservation.start_at.strftime('%Y-%m-%dT%H:%M') }}{% endif %}"
+                required class="w-100">
+        </div>
+
+        <div class="form-group-mb">
+            <label for="fin_reserva">Fecha y Hora de Fin:</label>
+            <input type="datetime-local" id="fin_reserva" name="fin_reserva"
+                value="{% if reservation and reservation.end_at %}{{ reservation.end_at.strftime('%Y-%m-%dT%H:%M') }}{% endif %}"
+                required class="w-100">
+        </div>
+
+        <div class="form-group-mb">
+            <label for="espacio">Espacio(Opcional):</label>
+            <select id="espacio" name="espacio" required class="w-100">
+                <option value="">Ningún espacio</option>
+                {% for espacio in espacios %}
+                <option value="{{ espacio.id }}" {% if reservation and reservation.space_id==espacio.id %}selected{%
+                    endif %}>
+                    {{ espacio.name }} (Capacidad: {{ espacio.capacity }} - {{ espacio.ubication }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group-mb">
+            <label for="material">Material (Opcional):</label>
+            <select id="material" name="material" class="w-100">
+                <option value="">Ningún material</option>
+                {% for material in materiales %}
+                    {% if material.is_active and material.state == 'disponible' %}
+                    <option value="{{ material.id }}" {% if reservation and reservation.resource_id == material.id %}selected{% endif %}>
+                        {{ material.name }} (Categoría: {{ material.category }})
+                    </option>
+                    {% else %}
+                    <option value="{{ material.id }}" disabled>
+                        {{ material.name }} (Categoría: {{ material.category }})
+                    </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group-mb">
+            <label for="Motivo">Motivo de la Reserva:</label>
+            <input type="text" id="Motivo" name="Motivo" placeholder="Ej. Reunión de proyecto, Clase práctica"
+                value="{% if reservation %}{{ reservation.reason }}{% endif %}" required class="w-100">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if reservation %}Guardar Cambios{% else %}Reservar{% endif %}
+            </button>
+            <a href="/web/reservations" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

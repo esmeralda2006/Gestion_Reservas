@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h2>{% if incident %}Editar Incidencia #{{ incident.id }}{% else %}Reportar Nueva Incidencia{% endif %}</h2>
+
+    {% if error %}
+    <div class="alert-danger">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% if incident %}/incidents/edit/{{ incident.id }}{% else %}/registro_incidencia{% endif %}" enctype="multipart/form-data" class="mt-md">
+        <div class="form-group-mb">
+            <label for="titulo">Título de la Incidencia:</label>
+            <input type="text" id="titulo" name="titulo" placeholder="Ej. Proyector no enciende, Silla rota" required class="w-100" value="{% if incident %}{{ incident.title }}{% endif %}">
+        </div>
+
+        <div class="form-group-mb">
+            <label for="descripcion">Descripción Detallada:</label>
+            <textarea id="descripcion" name="descripcion" placeholder="Describe brevemente el problema..." required class="w-100 textarea-custom">{% if incident %}{{ incident.description }}{% endif %}</textarea>
+        </div>
+
+        <div class="form-group-mb">
+            <label for="espacio">Espacio Relacionado:</label>
+            <select id="espacio" name="espacio" class="w-100">
+                <option value="">Seleccionar espacio</option>
+                {% for espacio in espacios %}
+                <option value="{{ espacio.id }}" {% if incident and incident.space_id == espacio.id %}selected{% endif %}>{{ espacio.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group-mb">
+            <label for="reserva">Reserva Asociada:</label>
+            <select id="reserva" name="reserva" class="w-100">
+                <option value="">Seleccionar Reserva</option>
+                {% for reserva in reservas %}
+                <option value="{{ reserva.id }}" {% if incident and incident.reservation_id == reserva.id %}selected{% endif %}>
+                    #{{ reserva.id }} - Usuario {{ reserva.user_id }} - Espacio {{ reserva.space_id }} - {{ reserva.start_at.strftime('%Y-%m-%d %H:%M') }} a {{ reserva.end_at.strftime('%Y-%m-%d %H:%M') }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group-mb">
+            <label for="Prioridad">Prioridad:</label>
+            <select id="Prioridad" name="Prioridad" required class="w-100">
+                <option value="baja" {% if incident and incident.priority == 'baja' %}selected{% endif %}>Baja</option>
+                <option value="media" {% if not incident or incident.priority == 'media' %}selected{% endif %}>Media</option>
+                <option value="alta" {% if incident and incident.priority == 'alta' %}selected{% endif %}>Alta</option>
+            </select>
+        </div>
+
+        <div class="form-group-mb">
+            <label for="estado">Estado:</label>
+            <select id="estado" name="estado" required class="w-100">
+                <option value="abierta" {% if not incident or incident.status == 'abierta' %}selected{% endif %}>Abierta</option>
+                <option value="resuelta" {% if incident and incident.status == 'resuelta' %}selected{% endif %}>Resuelta</option>
+            </select>
+        </div>
+
+        <div class="form-group-mb">
+            <label for="archivo_incidencia">Adjuntar Foto o Archivo (Opcional):</label>
+            <input type="file" id="archivo_incidencia" name="archivo_incidencia" accept="image/*" class="w-100">
+            {% if incident and incident.photo %}
+            <p class="text-sm text-muted mt-sm">Foto actual: <a href="{{ incident.photo }}" target="_blank">Ver foto</a></p>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if incident %}Guardar Cambios{% else %}Reportar Incidencia{% endif %}
+            </button>
+            <a href="/web/incidents" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const form = document.querySelector('form');
+        const espacio = document.getElementById('espacio');
+        const reserva = document.getElementById('reserva');
+
+        form.addEventListener('submit', function(e) {
+            if (!espacio.value && !reserva.value) {
+                e.preventDefault();
+                alert("Debes seleccionar al menos un Espacio Relacionado o una Reserva Asociada.");
+            }
+        });
+    });
+</script>
+{% endblock %}

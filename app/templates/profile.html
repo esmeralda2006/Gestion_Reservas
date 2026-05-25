@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card mb-lg">
+    {% if success %}
+    <div class="alert-success">
+        {{ success }}
+    </div>
+    {% endif %}
+    {% if error %}
+    <div class="alert-danger">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="profile-header">
+        <div class="profile-avatar-container">
+            {% if current_user.avatar_path %}
+            <img src="/static/{{ current_user.avatar_path }}" alt="Avatar" class="profile-avatar" onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed={{ current_user.email }}'">
+            {% else %}
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ current_user.email }}" alt="Avatar" class="profile-avatar">
+            {% endif %}
+        </div>
+        <div>
+            <h1 class="profile-name">{{ current_user.name }}</h1>
+            <p class="profile-email">{{ current_user.email }}</p>
+            <p class="profile-role">{{ current_user.role }}</p>
+        </div>
+    </div>
+
+    <form id="avatar-form" method="post" action="/web/users/avatar" enctype="multipart/form-data" class="avatar-upload-form">
+        <input type="file" id="avatar-file" name="avatar" accept="image/*" required class="avatar-file-input">
+        <button type="submit" class="btn btn-secondary nav-btn-padding">Subir Avatar</button>
+    </form>
+</div>
+
+<div class="grid-2">
+    <!-- Edit Profile  -->
+    <div class="card">
+        <h2 class="section-title">Actualizar Datos Personales</h2>
+        <form method="post" action="/web/users/profile" id="profile-details-form">
+            <div class="form-group">
+                <label for="profile-name">Nombre Completo</label>
+                <input type="text" id="profile-name" name="name" value="{{ current_user.name }}" minlength="2" maxlength="100" required>
+            </div>
+            
+            <div class="form-group form-group-mb">
+                <label for="profile-email">Correo Electrónico</label>
+                <input type="email" id="profile-email" name="email" value="{{ current_user.email }}" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Guardar Cambios</button>
+        </form>
+    </div>
+
+    <!-- Edit Password Fields -->
+    <div class="card">
+        <h2 class="section-title">Cambiar Contraseña</h2>
+        <form method="post" action="/web/users/password" id="profile-password-form">
+            <div class="form-group">
+                <label for="current-password">Contraseña Actual</label>
+                <input type="password" id="current-password" name="current_password" placeholder="••••••••" required>
+            </div>
+            
+            <div class="form-group form-group-mb">
+                <label for="new-password">Nueva Contraseña</label>
+                <input type="password" id="new-password" name="new_password" placeholder="Mínimo 8 caracteres, 1 mayúscula, 1 número" minlength="8" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Actualizar Contraseña</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

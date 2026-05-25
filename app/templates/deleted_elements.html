@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <h1 class="audit-header-title">Panel de Auditoría: Elementos Eliminados Lógicamente</h1>
+    <p>Visualiza y restaura de forma instantánea cualquier elemento que haya sido eliminado lógicamente del sistema.</p>
+
+    <!-- 1. USUARIOS ELIMINADOS -->
+    <div class="audit-section">
+        <h2 class="audit-section-title">👥 Usuarios Eliminados ({{ users | length }})</h2>
+        {% if users %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>NOMBRE</th>
+                    <th>EMAIL</th>
+                    <th>ROL</th>
+                    <th>FECHA ELIMINACIÓN</th>
+                    <th>ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>#{{ user.id }}</td>
+                    <td class="font-semibold">{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="badge badge-neutral">{{ user.role }}</span></td>
+                    <td><code>{{ user.deleted_at.strftime('%Y-%m-%d %H:%M') if user.deleted_at else '' }}</code></td>
+                    <td>
+                        <form method="post" action="/admin/restore/user/{{ user.id }}" class="m-0">
+                            <button type="submit" class="btn btn-success-green btn-sm">Restaurar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="audit-empty-msg">No hay usuarios eliminados lógicamente.</p>
+        {% endif %}
+    </div>
+
+    <!-- 2. ESPACIOS ELIMINADOS -->
+    <div class="audit-section-divider">
+        <h2 class="audit-section-title">🏢 Espacios Eliminados ({{ spaces | length }})</h2>
+        {% if spaces %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>NOMBRE</th>
+                    <th>TIPO</th>
+                    <th>CAPACIDAD</th>
+                    <th>UBICACIÓN</th>
+                    <th>FECHA ELIMINACIÓN</th>
+                    <th>ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for space in spaces %}
+                <tr>
+                    <td>#{{ space.id }}</td>
+                    <td class="font-semibold">{{ space.name }}</td>
+                    <td>{{ space.type }}</td>
+                    <td>{{ space.capacity }}</td>
+                    <td>{{ space.ubication }}</td>
+                    <td><code>{{ space.deleted_at.strftime('%Y-%m-%d %H:%M') if space.deleted_at else '' }}</code></td>
+                    <td>
+                        <form method="post" action="/admin/restore/space/{{ space.id }}" class="m-0">
+                            <button type="submit" class="btn btn-success-green btn-sm">Restaurar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="audit-empty-msg">No hay espacios eliminados lógicamente.</p>
+        {% endif %}
+    </div>
+
+    <!-- 3. MATERIALES ELIMINADOS -->
+    <div class="audit-section-divider">
+        <h2 class="audit-section-title">🛠️ Materiales Eliminados ({{ materials | length }})</h2>
+        {% if materials %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>NOMBRE</th>
+                    <th>CATEGORÍA</th>
+                    <th>IDENTIFICADOR</th>
+                    <th>ESTADO</th>
+                    <th>FECHA ELIMINACIÓN</th>
+                    <th>ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for material in materials %}
+                <tr>
+                    <td>#{{ material.id }}</td>
+                    <td class="font-semibold">{{ material.name }}</td>
+                    <td>{{ material.category }}</td>
+                    <td><code>{{ material.identifier }}</code></td>
+                    <td>{{ material.state }}</td>
+                    <td><code>{{ material.deleted_at.strftime('%Y-%m-%d %H:%M') if material.deleted_at else '' }}</code></td>
+                    <td>
+                        <form method="post" action="/admin/restore/material/{{ material.id }}" class="m-0">
+                            <button type="submit" class="btn btn-success-green btn-sm">Restaurar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="audit-empty-msg">No hay materiales eliminados lógicamente.</p>
+        {% endif %}
+    </div>
+
+    <!-- 4. RESERVAS ELIMINADAS -->
+    <div class="audit-section-divider">
+        <h2 class="audit-section-title">📅 Reservas Eliminadas ({{ reservations | length }})</h2>
+        {% if reservations %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>SOLICITANTE</th>
+                    <th>ESPACIO</th>
+                    <th>FECHA INICIO</th>
+                    <th>FECHA FIN</th>
+                    <th>FECHA ELIMINACIÓN</th>
+                    <th>ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in reservations %}
+                <tr>
+                    <td>#{{ res.id }}</td>
+                    <td>{{ res.user.name if res.user else 'Usuario ' ~ res.user_id }}</td>
+                    <td>{{ res.space.name if res.space else 'Espacio ' ~ res.space_id }}</td>
+                    <td>{{ res.start_at.strftime('%Y-%m-%d %H:%M') if res.start_at else '' }}</td>
+                    <td>{{ res.end_at.strftime('%Y-%m-%d %H:%M') if res.end_at else '' }}</td>
+                    <td><code>{{ res.deleted_at.strftime('%Y-%m-%d %H:%M') if res.deleted_at else '' }}</code></td>
+                    <td>
+                        <form method="post" action="/admin/restore/reservation/{{ res.id }}" class="m-0">
+                            <button type="submit" class="btn btn-success-green btn-sm">Restaurar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="audit-empty-msg">No hay reservas eliminadas lógicamente.</p>
+        {% endif %}
+    </div>
+
+    <!-- 5. INCIDENCIAS ELIMINADAS -->
+    <div class="audit-section-divider mb-lg">
+        <h2 class="audit-section-title">⚠️ Incidencias Eliminadas ({{ incidents | length }})</h2>
+        {% if incidents %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>TÍTULO</th>
+                    <th>ESPACIO</th>
+                    <th>PRIORIDAD</th>
+                    <th>ESTADO</th>
+                    <th>FECHA ELIMINACIÓN</th>
+                    <th>ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for incident in incidents %}
+                <tr>
+                    <td>#{{ incident.id }}</td>
+                    <td class="font-semibold">{{ incident.title }}</td>
+                    <td>{{ incident.space.name if incident.space else 'Espacio ' ~ incident.space_id }}</td>
+                    <td>{{ incident.priority }}</td>
+                    <td>{{ incident.status }}</td>
+                    <td><code>{{ incident.deleted_at.strftime('%Y-%m-%d %H:%M') if incident.deleted_at else '' }}</code></td>
+                    <td>
+                        <form method="post" action="/admin/restore/incident/{{ incident.id }}" class="m-0">
+                            <button type="submit" class="btn btn-success-green btn-sm">Restaurar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="audit-empty-msg">No hay incidencias eliminadas lógicamente.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

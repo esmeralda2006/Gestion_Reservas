@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="list-header">
+        <h1>{% if current_user.role == 'solicitante' %}Mis Incidencias{% else %}Control de Incidencias{% endif %}</h1>
+        <a href="/web/incidents/new" class="btn btn-primary">Reportar Incidencia</a>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filter-card">
+        <form method="get" action="/web/incidents" class="d-flex gap-md align-items-flex-end flex-wrap">
+            <div class="d-flex flex-column gap-xs">
+                <label for="prioridad" class="text-sm font-semibold">Prioridad:</label>
+                <select id="prioridad" name="prioridad" class="select-sm">
+                    <option value="">Todas</option>
+                    <option value="baja" {% if prioridad == 'baja' %}selected{% endif %}>Baja</option>
+                    <option value="media" {% if prioridad == 'media' %}selected{% endif %}>Media</option>
+                    <option value="alta" {% if prioridad == 'alta' %}selected{% endif %}>Alta</option>
+                </select>
+            </div>
+            <div class="d-flex flex-column gap-xs">
+                <label for="estado" class="text-sm font-semibold">Estado:</label>
+                <select id="estado" name="estado" class="select-sm">
+                    <option value="">Todos</option>
+                    <option value="abierta" {% if estado == 'abierta' %}selected{% endif %}>Abierta</option>
+                    <option value="resuelta" {% if estado == 'resuelta' %}selected{% endif %}>Resuelta</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+            <a href="/web/incidents" class="btn btn-secondary">Limpiar</a>
+        </form>
+    </div>
+
+    <p>Total de Incidencias: {{ incidents | length }}</p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nº REPORTE</th>
+                <th>FOTO</th>
+                <th>ESPACIO</th>
+                <th>RESERVA</th>
+                <th>TÍTULO</th>
+                <th>DESCRIPCIÓN</th>
+                <th>PRIORIDAD</th>
+                <th>ESTADO</th>
+                <th>ACCIONES</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for incident in incidents %}
+            <tr>
+                <td>#{{ incident.id }}</td>
+                <td>
+                    {% if incident.photo %}
+                    <img src="{{ incident.photo }}" alt="Foto Incidencia" class="incident-thumbnail" onclick="window.open('{{ incident.photo }}', '_blank')">
+                    {% else %}
+                    <span class="text-muted text-sm">Sin foto</span>
+                    {% endif %}
+                </td>
+                <td>#{{ incident.space_id or 'N/A' }}</td>
+                <td>#{{ incident.reservation_id or 'N/A' }}</td>
+                <td class="font-semibold">{{ incident.title }}</td>
+                <td>{{ incident.description }}</td>
+                <td>
+                    <span class="badge badge-priority-{{ incident.priority }}">
+                        {{ incident.priority }}  
+                    </span>
+                </td>
+                <td>
+                    <span class="status-badge status-{{ incident.status | lower }}">
+                        {{ incident.status | capitalize }}
+                    </span>
+                </td>
+                <td>
+                    <div class="d-flex gap-sm align-items-center">
+                        {% if current_user.role == 'administrador' %}
+                            <form method="post" action="/incidents/{{ incident.id }}/status" class="m-0 d-flex gap-xs">
+                                <select name="estado" class="select-sm">
+                                    <option value="abierta" {% if incident.status == 'abierta' %}selected{% endif %}>Abierta</option>
+                                    <option value="resuelta" {% if incident.status == 'resuelta' %}selected{% endif %}>Resuelta</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm">Actualizar</button>
+                            </form>
+                            <form method="post" action="/incidents/{{ incident.id }}/delete" class="m-0" onsubmit="return confirm('¿Seguro que deseas eliminar esta incidencia?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                            </form>
+                        {% elif incident.reporter_id == current_user.id %}
+                            <a href="/web/incidents/edit/{{ incident.id }}" class="btn btn-primary btn-sm">Editar</a>
+                            <form method="post" action="/incidents/{{ incident.id }}/delete" class="m-0" onsubmit="return confirm('¿Seguro que deseas eliminar esta incidencia?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+
+            {% if incidents | length == 0 %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">
+                    No hay incidencias para mostrar.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

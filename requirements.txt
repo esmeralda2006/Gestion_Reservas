@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+sqlmodel
+sqlalchemy
+jinja2
+python-multipart
+python-dotenv
+bcrypt
+PyJWT
+email-validator
+passlib[bcrypt]
+itsdangerous
+aiofiles
+pillow
+alembic

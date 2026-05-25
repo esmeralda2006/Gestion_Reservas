@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="list-header">
+        <h1>Revisión de Reservas (Admin)</h1>
+        <a href="/web/reservations/new" class="btn btn-primary">Nueva Reserva</a>
+    </div>
+    <p>Total de reservas: {{ reservations | length }}</p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>SOLICITANTE</th>
+                <th>ESPACIO</th>
+                <th>MATERIAL</th>
+                <th>FECHA INICIO</th>
+                <th>FECHA FIN</th>
+                <th>MOTIVO</th>
+                <th>ESTADO</th>
+                <th>ACCIONES</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reservation in reservations %}
+            {% if not reservation.deleted_at %}
+            <tr>
+                <td>#{{ reservation.id }}</td>
+                <td class="font-semibold">{{ reservation.user.name if reservation.user else 'Usuario ' ~ reservation.user_id }}</td>
+                <td>{{ reservation.space.name if reservation.space else 'Espacio ' ~ reservation.space_id }}</td>
+                <td>{{ reservation.resource.name if reservation.resource else (reservation.resource_id or 'Ninguno') }}</td>
+                <td>{{ reservation.start_at.strftime('%Y-%m-%d %H:%M') if reservation.start_at else '' }}</td>
+                <td>{{ reservation.end_at.strftime('%Y-%m-%d %H:%M') if reservation.end_at else '' }}</td>
+                <td>{{ reservation.reason or 'N/A' }}</td>
+                <td>
+                    <span id="status-{{ reservation.id }}" class="status-badge status-{{ reservation.status | lower }}">
+                        {{ reservation.status | capitalize }}
+                    </span>
+                </td>
+                <td>
+                    <div class="d-flex gap-sm align-items-center">
+                        {% if reservation.status == 'pendiente' %}
+                            <a href="/web/reservations/edit/{{ reservation.id }}" class="btn btn-primary btn-sm">Editar</a>
+                            <form method="post" action="/web/reservations/{{ reservation.id }}/approve" class="m-0" onsubmit="return confirm('¿Seguro que deseas aprobar esta reserva?');">
+                                <button type="submit" class="btn btn-success-green btn-sm">Aprobar</button>
+                            </form>
+                            <form method="post" action="/web/reservations/{{ reservation.id }}/reject" class="m-0" onsubmit="return confirm('¿Seguro que deseas rechazar esta reserva?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Rechazar</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="/reservations/{{ reservation.id }}/delete" class="m-0" onsubmit="return confirm('¿Seguro que deseas eliminar esta reserva?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

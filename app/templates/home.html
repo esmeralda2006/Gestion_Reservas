@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero card">
+    <div>
+        <h1>Bienvenido al Sistema de Reservas</h1>
+        <p>Gestiona espacios, materiales y incidencias con un panel sencillo y seguro. Accede a tu cuenta para comenzar.</p>
+        <div class="hero-actions">
+            {% if current_user is defined and current_user %}
+            <a href="/web/dashboard" class="btn btn-primary">Ir al Panel</a>
+            <a href="/web/logout" class="btn btn-secondary">Cerrar Sesión</a>
+            {% else %}
+            <a href="/web/login" class="btn btn-primary">Iniciar Sesión</a>
+            <a href="/web/register" class="btn btn-secondary">Registrarse</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-illustration">
+        <div class="item-card" style="padding:2rem; background: linear-gradient(135deg, rgba(13,110,253,.1), rgba(111,66,193,.08)); border:none;">
+            <h2 class="feature-icon feature-icon-blue">📅</h2>
+            <h3>Reservas centralizadas</h3>
+            <p class="feature-desc">Visualiza y administra reservas de espacios y materiales en un solo lugar.</p>
+        </div>
+    </div>
+</section>
+
+<section class="grid">
+    <div class="feature-card item-card">
+        <div class="feature-icon feature-icon-blue">🛠️</div>
+        <h3>Reporta incidencias</h3>
+        <p class="feature-desc">Registra problemas rápidamente y da seguimiento al estado de resoluciones.</p>
+    </div>
+    <div class="feature-card item-card">
+        <div class="feature-icon feature-icon-purple">👥</div>
+        <h3>Control de usuarios</h3>
+        <p class="feature-desc">Accede a opciones de administración para roles, permisos y usuarios activos.</p>
+    </div>
+    <div class="feature-card item-card">
+        <div class="feature-icon feature-icon-green">📦</div>
+        <h3>Materiales disponibles</h3>
+        <p class="feature-desc">Consulta, edita o desactiva recursos físicos y tecnológicos de forma simple.</p>
+    </div>
+</section>
+
+{% if current_user is defined and current_user %}
+<section class="card mt-lg">
+    <div class="profile-header">
+        <div class="profile-avatar-container">
+            <img src="/static/avatars/default-avatar.png" alt="Avatar" class="profile-avatar">
+        </div>
+        <div>
+            <h2 class="profile-name">Hola, {{ current_user.name }}</h2>
+            <p class="profile-email">{{ current_user.email }}</p>
+            <p class="profile-role">Rol: {{ current_user.role | capitalize }}</p>
+        </div>
+    </div>
+    <p class="feature-desc">Puedes acceder a tu dashboard para ver tus reservas, reportar nuevas incidencias y actualizar tu perfil.</p>
+</section>
+{% endif %}
+{% endblock %}

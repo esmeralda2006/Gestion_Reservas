@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h2>{% if material %}Editar Material #{{ material.id }}{% else %}Nuevo Material{% endif %}</h2>
+
+    {% if error %}
+    <div class="alert-danger">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/registro_material" enctype="application/x-www-form-urlencoded" class="mt-md">
+        {% if material %}
+        <input type="hidden" name="id" value="{{ material.id }}">
+        {% endif %}
+
+        <div class="form-group-mb">
+            <label for="nombre">Nombre del Material:</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Ej. Proyector Epson, Laptop Dell"
+                   value="{% if material %}{{ material.name }}{% endif %}"
+                   required class="w-100">
+        </div>
+
+        <div class="form-group-mb">
+            <label for="categoria">Categoría:</label>
+            <select id="categoria" name="categoria" required class="w-100">
+                <option value="Electronica" {% if material and material.category == 'Electronica' %}selected{% endif %}>Electrónica</option>
+                <option value="Mobiliario" {% if material and material.category == 'Mobiliario' %}selected{% endif %}>Mobiliario</option>
+                <option value="Oficina" {% if material and material.category == 'Oficina' %}selected{% endif %}>Oficina</option>
+                <option value="Otro" {% if material and material.category == 'Otro' %}selected{% endif %}>Otro</option>
+            </select>
+        </div>
+
+        <div class="form-group-mb">
+            <label for="identificador">Identificador Único (Código):</label>
+            <input type="text" id="identificador" name="identificador" placeholder="Ej. PROY-001, LAP-042"
+                   value="{% if material %}{{ material.identifier }}{% endif %}"
+                   required class="w-100">
+        </div>
+
+        <div class="form-group-mb">
+            <label for="estado">Estado Inicial:</label>
+            <select id="estado" name="estado" required class="w-100">
+                <option value="disponible" {% if material and material.state == 'disponible' %}selected{% endif %}>Disponible</option>
+                <option value="prestado" {% if material and material.state == 'prestado' %}selected{% endif %}>Prestado (En Uso)</option>
+                <option value="mantenimiento" {% if material and material.state == 'mantenimiento' %}selected{% endif %}>Mantenimiento</option>
+            </select>
+        </div>
+
+        <div class="form-group-mb d-flex gap-sm align-items-center">
+            <input type="checkbox" id="is_active" name="is_active" value="true" {% if not material or material.is_active %}checked{% endif %}>
+            <label for="is_active">Activo y habilitado para reservar</label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if material %}Guardar Cambios{% else %}Registrar Material{% endif %}
+            </button>
+            <a href="/web/materials" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const estadoSelect = document.getElementById('estado');
+        const isActiveCheckbox = document.getElementById('is_active');
+
+        function updateCheckbox() {
+            if (estadoSelect.value === 'prestado' || estadoSelect.value === 'mantenimiento') {
+                isActiveCheckbox.checked = false;
+                isActiveCheckbox.disabled = true;
+            } else if (estadoSelect.value === 'disponible') {
+                isActiveCheckbox.disabled = false;
+                isActiveCheckbox.checked = true;
+            } else {
+                isActiveCheckbox.disabled = false;
+            }
+        }
+
+        estadoSelect.addEventListener('change', updateCheckbox);
+        updateCheckbox();
+    });
+</script>
+{% endblock %}

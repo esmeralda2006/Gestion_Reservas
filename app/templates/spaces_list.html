@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="list-header">
+        <h1>Lista de Espacios</h1>
+        <a href="/web/spaces/new" class="btn btn-primary">Registrar Espacio</a>
+    </div>
+    <p>Total de Espacios: {{ spaces | length }}</p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>NOMBRE</th>
+                <th>TIPO</th>
+                <th>CAPACIDAD</th>
+                <th>UBICACIÓN</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for space in spaces %}
+            <tr>
+                <td>{{ space.id }}</td>
+                <td>{{ space.name }}</td>
+                <td>{{ space.type }}</td>
+                <td>{{ space.capacity }}</td>
+                <td>{{ space.ubication }}</td>
+                <td>
+                    <div class="d-flex gap-sm">
+                        <form method="post" action="/spaces/{{space.id}}/toggle-active" class="m-0" onsubmit="return confirm('¿Seguro que deseas cambiar el estado de este espacio?');">
+                            <button type="submit" class="btn btn-secondary btn-sm">
+                                {{ 'Desactivar' if space.is_active else 'Activar' }}
+                            </button>
+                        </form>
+                        <a href="/web/spaces/edit/{{space.id}}" class="btn btn-primary btn-sm">Editar</a>
+                        <form method="post" action="/spaces/{{space.id}}/delete" class="m-0" onsubmit="return confirm('¿Seguro que deseas eliminar este espacio?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                        </form>
+
+                    </div>
+                    
+                </td>
+            </tr>
+            {% endfor %}
+
+            
+        </tbody>
+    </table>
+</section>
+{% endblock %}

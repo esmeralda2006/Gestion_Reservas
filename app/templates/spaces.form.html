@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h2>{% if space %}Editar Espacio #{{ space.id }}{% else %}Formulario de Registro de Espacios{% endif %}</h2>
+
+    {% if error %}
+    <div class="alert-danger">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% if space %}/spaces/edit/{{ space.id }}{% else %}/registro_espacio{% endif %}" enctype="application/x-www-form-urlencoded" class="mt-md">
+        <div class="form-group-mb">
+            <label for="nombre">Nombre del Espacio:</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Ej. Sala de Juntas A, Laboratorio de Cómputo" required class="w-100" value="{% if space %}{{ space.name }}{% endif %}">
+        </div>
+
+        <div class="form-group-mb">
+            <label for="Tipo">Tipo de Espacio:</label>
+            <select id="Tipo" name="Tipo" required class="w-100">
+                <option value="Sala de Reuniones" {% if space and space.type == 'Sala de Reuniones' %}selected{% endif %}>Sala de Reuniones</option>
+                <option value="Oficina" {% if space and space.type == 'Oficina' %}selected{% endif %}>Oficina</option>
+                <option value="Aula" {% if space and space.type == 'Aula' %}selected{% endif %}>Aula</option>
+                <option value="Laboratorio" {% if space and space.type == 'Laboratorio' %}selected{% endif %}>Laboratorio</option>
+                <option value="Auditorio" {% if space and space.type == 'Auditorio' %}selected{% endif %}>Auditorio</option>
+                <option value="Otro" {% if space and space.type == 'Otro' %}selected{% endif %}>Otro</option>
+            </select>  
+        </div>
+
+        <div class="form-group-mb">
+            <label for="capacidad">Capacidad (Personas):</label>
+            <input type="number" id="capacidad" name="capacidad" placeholder="Ej. 10, 25" min="1" required class="w-100" value="{% if space %}{{ space.capacity }}{% endif %}">
+        </div>
+
+        <div class="form-group-mb">
+            <label for="ubicacion">Ubicación:</label>
+            <input type="text" id="ubicacion" name="ubicacion" placeholder="Ej. Edificio B - Planta Alta" required class="w-100" value="{% if space %}{{ space.ubication }}{% endif %}">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if space %}Guardar Cambios{% else %}Registrar Espacio{% endif %}
+            </button>
+            <a href="/web/spaces" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
